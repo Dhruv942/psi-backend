@@ -3,7 +3,6 @@ export async function getCandidate(pool, seat) { const r = await pool.query(`SEL
 export async function getThresholds(pool) { const r = await pool.query("SELECT key,value FROM app_settings WHERE key IN ('part_a_min','part_b_min')"); const values = Object.fromEntries(r.rows.map(x => [x.key, Number(x.value)])); return { partAMin: values.part_a_min ?? 32, partBMin: values.part_b_min ?? 48 }; }
 export async function getRegistration(pool, candidateId) { const r = await pool.query('SELECT category,gender FROM candidate_registrations WHERE candidate_id=$1', [candidateId]); return r.rows[0] ?? null; }
 export async function registerCandidate(pool, candidateId, category, gender) { const r = await pool.query('INSERT INTO candidate_registrations(candidate_id,category,gender) VALUES ($1,$2,$3) RETURNING category,gender,created_at,updated_at', [candidateId, category, gender]); return r.rows[0]; }
-export async function updateRegistration(pool, candidateId, category, gender) { const r = await pool.query('UPDATE candidate_registrations SET category=$2,gender=$3,updated_at=NOW() WHERE candidate_id=$1 RETURNING category,gender,updated_at', [candidateId, category, gender]); return r.rows[0] ?? null; }
 
 export async function rankFor(pool, candidate, registration) {
   const args = []; const filters = [];
