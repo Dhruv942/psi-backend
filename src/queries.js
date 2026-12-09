@@ -24,7 +24,7 @@ export async function leaderboard(pool, { category, gender, qualifiedOnly, page,
   const where = filters.length ? `WHERE ${filters.join(' AND ')}` : '';
   const count = (await pool.query(`SELECT COUNT(*)::int AS count FROM candidates c LEFT JOIN candidate_registrations r ON r.candidate_id=c.id ${where}`, args)).rows[0].count;
   args.push(limit, (page - 1) * limit);
-  const rows = (await pool.query(`SELECT c.total_marks AS total, DENSE_RANK() OVER (ORDER BY c.total_marks DESC)::int AS rank, c.seat_number, r.category, r.gender FROM candidates c LEFT JOIN candidate_registrations r ON r.candidate_id=c.id ${where} ORDER BY c.total_marks DESC, c.seat_number LIMIT $${args.length - 1} OFFSET $${args.length}`, args)).rows;
-  return { total: count, page, limit, rows: rows.map(x => ({ ...x, seatNumber: maskSeat(x.seat_number), total: Number(x.total) })) };
+  const rows = (await pool.query(`SELECT c.part_a_marks AS part_a, c.part_b_marks AS part_b, c.paper_2_marks AS paper_2, c.total_marks AS total, DENSE_RANK() OVER (ORDER BY c.total_marks DESC)::int AS rank, c.seat_number, r.category, r.gender FROM candidates c LEFT JOIN candidate_registrations r ON r.candidate_id=c.id ${where} ORDER BY c.total_marks DESC, c.seat_number LIMIT $${args.length - 1} OFFSET $${args.length}`, args)).rows;
+  return { total: count, page, limit, rows: rows.map(x => ({ seatNumber: maskSeat(x.seat_number), partA: x.part_a == null ? null : Number(x.part_a), partB: x.part_b == null ? null : Number(x.part_b), paper2: x.paper_2 == null ? null : Number(x.paper_2), total: Number(x.total), totalMarks: Number(x.total), rank: x.rank, category: x.category, gender: x.gender })) };
 }
 export const maskSeat = seat => seat.length <= 3 ? '***' : `${'*'.repeat(Math.max(0, seat.length - 3))}${seat.slice(-3)}`;
