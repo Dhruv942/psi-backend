@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PSI Marks Verification</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div><span class="eyebrow">PSI CADRE 2025–26</span><h1>Marks verification<br /><em>made simple.</em></h1><p>Check official marks by seat number and see your current ranking.</p></div>
+        <div class="hero-mark">PSI<br /><span>VERIFY</span></div>
+      </section>
+
+      <section class="card verify-card">
+        <div class="section-title"><span class="step">01</span><div><h2>Verify your marks</h2><p>Enter the seat number exactly as printed on the official PDF.</p></div></div>
+        <form id="verify-form" class="verify-form">
+          <label>Seat / Roll number<input id="seat-number" required maxlength="80" placeholder="e.g. 10000035" /></label>
+          <button>Verify marks <span>→</span></button>
+        </form>
+        <div id="message" class="message" hidden></div>
+      </section>
+
+      <section id="result" class="result-grid" hidden>
+        <div class="card marks-card"><div class="result-head"><div><span class="eyebrow">OFFICIAL PDF RECORD</span><h2 id="result-seat"></h2></div><span class="verified">✓ Official</span></div><div class="marks"><div><span>Part A</span><strong id="part-a">—</strong></div><div><span>Part B</span><strong id="part-b">—</strong></div><div><span>Paper 2</span><strong id="paper-2">—</strong></div><div class="total"><span>Total marks</span><strong id="total">—</strong></div></div></div>
+        <div class="card rank-card"><span class="eyebrow">RANK SNAPSHOT</span><div class="rank-number" id="overall-rank">—</div><p>Overall rank from the complete imported PDF</p><div class="rank-meta"><span>Higher marks <b id="higher-count">—</b></span><span>Equal marks <b id="equal-count">—</b></span></div></div>
+      </section>
+
+      <section class="card register-card"><div class="section-title"><span class="step">02</span><div><h2>Join category ranking</h2><p>Category and gender are self-declared and used only for estimated rankings.</p></div></div><form id="register-form" class="register-form"><label>Seat number<input id="register-seat" required placeholder="Verify first" /></label><label>Category<select id="category"><option value="GEN">GEN</option><option value="EWS">EWS</option><option value="SEBC">SEBC</option><option value="SC">SC</option><option value="ST">ST</option></select></label><label>Gender<select id="gender"><option>Male</option><option>Female</option></select></label><button>Register ranking <span>→</span></button></form><div id="register-message" class="message" hidden></div></section>
+
+      <section class="card leaderboard-card"><div class="section-title"><span class="step">03</span><div><h2>Leaderboard</h2><p>Official marks, ranked by total. Seat numbers are masked publicly.</p></div></div><form id="leaderboard-form" class="filters"><select id="filter-category"><option value="">All categories</option><option>GEN</option><option>EWS</option><option>SEBC</option><option>SC</option><option>ST</option></select><select id="filter-gender"><option value="">All genders</option><option>Male</option><option>Female</option></select><label class="check"><input id="qualified" type="checkbox" /> Qualified only</label><button>Refresh</button></form><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Seat</th><th>Total</th><th>Category</th><th>Gender</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="5" class="empty">Load the leaderboard to see registered candidates.</td></tr></tbody></table></div></section>
+      <footer>Official marks are sourced from the imported PDF. Category, gender and calculated category ranks are not official verification.</footer>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>
