@@ -19,6 +19,12 @@ export function createApp(pool, env = process.env) {
     if (req.method === 'OPTIONS') return res.status(204).end();
     next();
   });
+  // Vercel catch-all functions can pass the path without the /api prefix.
+  // Normalize both Vercel and local Express request shapes.
+  app.use((req, _res, next) => {
+    if (req.url !== '/api' && !req.url.startsWith('/api/')) req.url = `/api${req.url.startsWith('/') ? '' : '/'}${req.url}`;
+    next();
+  });
   app.use(express.json({ limit: '20kb' })); app.use(rateLimit({ windowMs: Number(env.RATE_LIMIT_WINDOW_MS || 60000), limit: Number(env.RATE_LIMIT_MAX || 120), standardHeaders: 'draft-7', legacyHeaders: false }));
   app.get('/api/health', async (_req,res) => { try { await pool.query('SELECT 1'); res.json({ status:'ok' }); } catch { res.status(503).json({ status:'unavailable' }); } });
   app.post('/api/candidates/verify', async (req,res,next) => { try { const seat = parseSeat(req.body?.seatNumber); const candidate=await getCandidate(pool,seat); if (!candidate) throw notFound(); res.json({ officialMarks: candidate, categoryAndGender: 'not provided by official PDF; self-declared at registration' }); } catch(e) { next(e); } });
