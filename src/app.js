@@ -10,7 +10,16 @@ const parseSeat = value => { const result = seatSchema.safeParse(value); if (!re
 const notFound = () => { const e = new Error('Seat number not found'); e.status = 404; return e; };
 
 export function createApp(pool, env = process.env) {
-  const app = express(); app.use(express.json({ limit: '20kb' })); app.use(rateLimit({ windowMs: Number(env.RATE_LIMIT_WINDOW_MS || 60000), limit: Number(env.RATE_LIMIT_MAX || 120), standardHeaders: 'draft-7', legacyHeaders: false }));
+  const app = express();
+  const allowedOrigin = env.CORS_ORIGIN || '*';
+  app.use((req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,PUT,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Secret');
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    next();
+  });
+  app.use(express.json({ limit: '20kb' })); app.use(rateLimit({ windowMs: Number(env.RATE_LIMIT_WINDOW_MS || 60000), limit: Number(env.RATE_LIMIT_MAX || 120), standardHeaders: 'draft-7', legacyHeaders: false }));
   app.get('/api/health', async (_req,res) => { try { await pool.query('SELECT 1'); res.json({ status:'ok' }); } catch { res.status(503).json({ status:'unavailable' }); } });
   app.post('/api/candidates/verify', async (req,res,next) => { try { const seat = parseSeat(req.body?.seatNumber); const candidate=await getCandidate(pool,seat); if (!candidate) throw notFound(); res.json({ officialMarks: candidate, categoryAndGender: 'not provided by official PDF; self-declared at registration' }); } catch(e) { next(e); } });
   app.post('/api/candidates/register', async (req,res,next) => { try { const input=registrationSchema.parse(req.body); const candidate=await getCandidate(pool,input.seatNumber); if (!candidate) throw notFound(); if (await getRegistration(pool,candidate.id)) { const e=new Error('Candidate is already registered; public changes are not allowed'); e.status=409; throw e; } const registration=await registerCandidate(pool,candidate.id,input.category,input.gender); res.status(201).json({ candidate: candidate.seat_number, officialMarks: candidate, registration, ranks: await rankFor(pool,candidate,registration) }); } catch(e) { next(e); } });
